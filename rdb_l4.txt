@@ -1,0 +1,179 @@
+1.
+
+create database LibraryManagement;
+
+create table authors(
+author_id int auto_increment primary key,
+author_name varchar(50));
+
+create table genres(
+genre_id int auto_increment primary key,
+genre_name varchar(50));
+
+create table books(
+book_id int auto_increment primary key,
+title varchar(50),
+publication_year year,
+author_id int,
+genre_id int,
+foreign key (author_id) references authors(author_id),
+foreign key (genre_id) references genres(genre_id));
+
+create table users(
+user_id int auto_increment primary key,
+username varchar(50),
+email varchar(50));
+
+create table borrowed_books(
+borrow_id int auto_increment primary key,
+book_id int,
+user_id int,
+borrow_date date,
+return_date date,
+foreign key (book_id) references books(book_id),
+foreign key (user_id) references users(user_id));
+
+2.
+
+insert into authors (author_name)
+values 
+('Stephen King'),
+('Joanne Rowling');
+
+insert into genres (genre_name)
+values 
+('horror'),
+('fantasy');
+
+insert into books (title, publication_year, author_id, genre_id)
+values ('Harry Potter and the Philosophers Stone', '1997', 2, 2),
+('Fantastic Beasts and Where to Find Them', '2001', 2, 2),
+('11/22/63', '2011', 1, 2),
+('The Shining', '1977', 1, 1);
+
+insert into users (username, email)
+values 
+('roman', 'roman@gmail.com'),
+('den', 'den@gmail.com');
+
+insert into borrowed_books (book_id, user_id, borrow_date, return_date)
+values 
+(1, 1, '2026-02-10', '2026-02-19'),
+(3, 2, '2025-12-05', '2026-01-04');
+
+3. 
+
+select o.id, o.date,
+c.name, c.contact, c.address, c.city, c.postal_code, c.country,
+e.last_name as emloyee_last_name,
+e.first_name as employee_first_name,
+e.birthdate as employee_birthdate,
+e.photo, e.notes,
+s.name, s.phone,
+p.name, p.unit, p.price,
+cat.name, cat.description,
+od.quantity,
+sup.name, sup.contact, sup.phone
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+inner join shippers as s on o.shipper_id = s.id
+inner join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id;
+
+4.
+
+select count(*)
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+inner join shippers as s on o.shipper_id = s.id
+inner join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id;
+
+select count(*)
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+left join shippers as s on o.shipper_id = s.id
+left join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id;
+
+В нашому випадку кількість рядків не змінюється, бо всі звязки в даних спроможні, якщо б були записи в котрих є недійсні посилання на інші звязки, то кількість рядків збільшилася б.
+
+select o.id, o.date,
+c.name, c.contact, c.address, c.city, c.postal_code, c.country,
+e.last_name as emloyee_last_name,
+e.first_name as employee_first_name,
+e.birthdate as employee_birthdate,
+e.photo, e.notes,
+s.name, s.phone,
+p.name, p.unit, p.price,
+cat.name, cat.description,
+od.quantity,
+sup.name, sup.contact, sup.phone
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+inner join shippers as s on o.shipper_id = s.id
+inner join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id
+where o.employee_id > 3 and o.employee_id <= 10;
+
+select cat.name, count(o.id), avg(od.quantity)
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+inner join shippers as s on o.shipper_id = s.id
+inner join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id
+group by cat.name;
+
+select cat.name, count(o.id), avg(od.quantity) as avg_quantity
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+inner join shippers as s on o.shipper_id = s.id
+inner join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id
+group by cat.name
+having avg_quantity > 21;
+
+select cat.name, count(o.id) as cnt, avg(od.quantity) as avg_quantity
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+inner join shippers as s on o.shipper_id = s.id
+inner join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id
+group by cat.name
+having avg_quantity > 21
+order by cnt desc;
+
+select cat.name, count(o.id) as cnt, avg(od.quantity) as avg_quantity
+from orders as o
+inner join customers as c on o.customer_id = c.id
+inner join employees as e on o.employee_id = e.employee_id
+inner join shippers as s on o.shipper_id = s.id
+inner join order_details as od on o.id = od.order_id
+inner join products as p on od.product_id = p.id
+inner join suppliers as sup on p.supplier_id = sup.id
+inner join categories as cat on p.category_id = cat.id
+group by cat.name
+having avg_quantity > 21
+order by cnt desc
+limit 4 offset 1;
